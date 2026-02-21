@@ -1,0 +1,375 @@
+//
+//  YourInitialViewController.swift
+//  algoridim_test
+//
+//  Created by Julien Levaisque on 18/02/2026.
+//
+
+
+import UIKit
+
+class ATestViewController: UIViewController {
+    
+    var pageIndex:Int = 0
+    var selectChoices = ["I'm new to DJing", "I've used DJ apps before", "I'm a professional DJ"]
+    var userChoice = -1
+    
+    var padding :CGFloat = 20
+                           
+    private lazy var bg: UIView = {
+        var bg = GradientBG()
+        bg.translatesAutoresizingMaskIntoConstraints = false
+        return bg
+    }()
+    
+    private lazy var bottomContainer: UIView = {
+        var container = UIView()
+        container.translatesAutoresizingMaskIntoConstraints = false
+        return container
+    }()
+    
+    private lazy var mainContainer: UIView = {
+        var container = UIView()
+        container.translatesAutoresizingMaskIntoConstraints = false
+        return container
+    }()
+    
+    private lazy var logo: UIImageView = {
+        var image = UIImage(named: "djay_logo")
+        var imageView = UIImageView(image: image)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.contentMode = .scaleAspectFit
+        return imageView
+    }()
+    
+    private lazy var hero: UIImageView = {
+        var image = UIImage(named: "hero")
+        var imageView = UIImageView(image: image)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.contentMode = .scaleAspectFit
+        return imageView
+    }()
+    
+    private lazy var ada: UIImageView = {
+        var image = UIImage(named: "ada")
+        var imageView = UIImageView(image: image)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.contentMode = .scaleAspectFit
+        return imageView
+    }()
+    
+    private lazy var icon: UIImageView = {
+        var image = UIImage(named: "icon")
+        var imageView = UIImageView(image: image)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.contentMode = .scaleAspectFit
+        return imageView
+    }()
+    
+    private lazy var continueBtn: UIButton = {
+        var config = UIButton.Configuration.filled()
+        config.title = "Continue"
+        config.baseBackgroundColor = UIColor(red: 51/255, green: 153/255, blue: 255/255, alpha: 1)
+        config.baseForegroundColor = .white
+        config.buttonSize = .large
+        config.cornerStyle = .large
+        
+        let btn = UIButton(configuration: config)
+        btn.translatesAutoresizingMaskIntoConstraints = false
+        btn.addTarget(self, action: #selector(onTapContinue), for: .touchUpInside)
+        
+        return btn
+    }()
+    
+    private lazy var debugRestartBtn: UIButton = {
+        var config = UIButton.Configuration.borderless()
+        config.title = "restart"
+        config.baseForegroundColor = .white
+        config.buttonSize = .small
+        
+        let btn = UIButton(configuration: config)
+        btn.translatesAutoresizingMaskIntoConstraints = false
+        btn.addTarget(self, action: #selector(onTapRestart), for: .touchUpInside)
+        
+        return btn
+    }()
+    
+    private lazy var welcomeLabel: UILabel = {
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "Welcome to djay!"
+        label.textColor = .white
+        label.font = .systemFont(ofSize: 20, weight: .medium)
+        return label
+    }()
+    
+    private lazy var mixLabel: UILabel = {
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "Mix Your Favorite Music"
+        label.textColor = .white
+        label.font = .systemFont(ofSize: 34, weight: .bold)
+        label.numberOfLines = 2
+        label.textAlignment = .center
+        
+        return label
+    }()
+    
+    
+    private lazy var promptTitleLabel: UILabel = {
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "Welcome DJ"
+        label.textColor = .white
+        label.font = .systemFont(ofSize: 34, weight: .bold)
+        return label
+    }()
+    
+    
+    private lazy var promptLabel: UILabel = {
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "What's your DJ skill level?"
+        label.textColor = .white
+        label.alpha = 0.6
+        label.font = .systemFont(ofSize: 20, weight: .medium)
+        return label
+    }()
+    
+    private lazy var selectorList: UIStackView = {
+        let sv = UIStackView()
+        sv.translatesAutoresizingMaskIntoConstraints = false
+        sv.axis = .vertical
+        sv.spacing = 8
+        return sv
+    }()
+    
+    private lazy var pageList: UIStackView = {
+        let sv = UIStackView()
+        sv.translatesAutoresizingMaskIntoConstraints = false
+        sv.axis = .horizontal
+        sv.spacing = 10
+        return sv
+    }()
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setup()
+        displayPage(pageIndex: self.pageIndex)
+    }
+}
+
+private extension ATestViewController {
+    func setup() {
+        // Commons
+        view.addSubview(bg)
+        view.addSubview(bottomContainer)
+        view.addSubview(mainContainer)
+        
+        // Page Control
+        for _ in 0...3 {
+            let image = UIImage(named: "dot")
+            let dotView = UIImageView(image: image)
+            dotView.translatesAutoresizingMaskIntoConstraints = false
+            dotView.contentMode = .scaleAspectFit
+            pageList.addArrangedSubview(dotView)
+        }
+        bottomContainer.addSubview(pageList)
+        
+        NSLayoutConstraint.activate([
+            // BG
+            bg.topAnchor.constraint(equalTo: view.topAnchor),
+            bg.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            bg.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bg.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            
+            // Bottom Container
+            bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -116),
+            bottomContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            bottomContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bottomContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            
+            // Main Container
+            mainContainer.topAnchor.constraint(equalTo: view.topAnchor),
+            mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -116),
+            mainContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            mainContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            
+            // Page Control
+            pageList.centerXAnchor.constraint(equalTo: bottomContainer.centerXAnchor),
+            pageList.bottomAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -padding)
+        ]);
+    }
+    
+    func displayPage(pageIndex: Int) {
+        self.pageIndex = pageIndex
+        print("Display page ", self.pageIndex)
+        
+        // Update dots
+        if (pageIndex < 4) {
+            pageList.isHidden = false
+            for dot in pageList.arrangedSubviews {
+                dot.alpha = 0.5
+            }
+            pageList.arrangedSubviews[pageIndex].alpha = 1
+        } else {
+            pageList.isHidden = true
+        }
+        
+        switch (pageIndex) {
+        case 0:
+            // Welcome
+            mainContainer.addSubview(logo)
+            mainContainer.addSubview(welcomeLabel)
+            bottomContainer.addSubview(continueBtn)
+            
+            NSLayoutConstraint.activate([
+                // Logo
+                logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                logo.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor),
+                logo.widthAnchor.constraint(equalToConstant: 212),
+                
+                // Welcome label
+                welcomeLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                welcomeLabel.bottomAnchor.constraint(equalTo: mainContainer.bottomAnchor, constant: -padding),
+                
+                // Continue btn
+                continueBtn.centerXAnchor.constraint(equalTo: bottomContainer.centerXAnchor),
+                continueBtn.topAnchor.constraint(equalTo: bottomContainer.topAnchor, constant: 10),
+                continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: padding),
+                continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -padding),
+                continueBtn.heightAnchor.constraint(equalToConstant: 44),
+            ])
+            
+        case 1:
+            // Transition from Welcome
+            logo.removeFromSuperview()
+            welcomeLabel.removeFromSuperview()
+            
+            // Mix
+            view.addSubview(logo)
+            view.addSubview(hero)
+            view.addSubview(mixLabel)
+            view.addSubview(ada)
+            
+            NSLayoutConstraint.activate([
+                // Logo
+                logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                logo.bottomAnchor.constraint(equalTo: hero.topAnchor, constant: -padding),
+                logo.widthAnchor.constraint(equalToConstant: 212),
+                
+                // Hero
+                hero.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                hero.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor),
+                hero.widthAnchor.constraint(equalToConstant: 310),
+                
+                // Mix
+                mixLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                mixLabel.topAnchor.constraint(equalTo: mainContainer.centerYAnchor),
+                mixLabel.leadingAnchor.constraint(lessThanOrEqualTo: mainContainer.leadingAnchor, constant: padding),
+                mixLabel.trailingAnchor.constraint(lessThanOrEqualTo: mainContainer.trailingAnchor, constant: -padding),
+                
+                // Ada
+                ada.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                ada.topAnchor.constraint(equalTo: mixLabel.bottomAnchor, constant: padding),
+                ada.widthAnchor.constraint(equalToConstant: 202),
+            ])
+            
+        case 2:
+            // Transition from Mix
+            logo.removeFromSuperview()
+            hero.removeFromSuperview()
+            mixLabel.removeFromSuperview()
+            ada.removeFromSuperview()
+            
+            mainContainer.addSubview(icon)
+            mainContainer.addSubview(promptTitleLabel)
+            mainContainer.addSubview(promptLabel)
+            
+            // Selector
+            for i in 0..<selectChoices.count {
+                let selectBtn = SelectBtn(action: { self.onSelect(index: i) }, strContent: selectChoices[i])
+                selectorList.addArrangedSubview(selectBtn)
+            }
+            mainContainer.addSubview(selectorList)
+            continueBtn.configuration?.title = "Let's go"
+            continueBtn.isEnabled = false
+            
+            NSLayoutConstraint.activate([
+                // Icon
+                icon.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                icon.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: -150),
+                icon.widthAnchor.constraint(equalToConstant: 80),
+                
+                // Welcome big
+                promptTitleLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                promptTitleLabel.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: -30),
+                
+                // Question
+                promptLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                promptLabel.topAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: -26),
+                
+                // Selector list
+                selectorList.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                selectorList.topAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 40),
+                selectorList.leadingAnchor.constraint(lessThanOrEqualTo: mainContainer.leadingAnchor, constant: 20),
+                selectorList.trailingAnchor.constraint(lessThanOrEqualTo: mainContainer.trailingAnchor, constant: -20)
+            ])
+            
+        case 3:
+            // Transition from Select
+            icon.removeFromSuperview()
+            promptTitleLabel.removeFromSuperview()
+            promptLabel.removeFromSuperview()
+            selectorList.removeFromSuperview()
+            continueBtn.configuration?.title = "Done"
+            // Finale
+            print("User has chosen ", userChoice)
+            
+        case 4:
+            // Transition from Finale
+            continueBtn.removeFromSuperview()
+            
+            // End screen
+            view.addSubview(debugRestartBtn)
+            
+            NSLayoutConstraint.activate([
+                // Selector list
+                debugRestartBtn.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                debugRestartBtn.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor)
+            ])
+        default:
+            break
+        }
+    }
+    
+    @objc func onTapContinue(sender: UIButton) {
+        displayPage(pageIndex: self.pageIndex + 1)
+    }
+    
+    @objc func onTapRestart(sender: UIButton) {
+        // Reset stuff
+        continueBtn.configuration?.title = "Continue"
+        for view in selectorList.arrangedSubviews {
+            view.removeFromSuperview()
+            selectorList.removeArrangedSubview(view)
+        }
+        // Restart at first page
+        displayPage(pageIndex: 0)
+        
+        debugRestartBtn.removeFromSuperview()
+    }
+    
+    func onSelect(index: Int) {
+        for view in selectorList.arrangedSubviews {
+            let selectBtn = view as! SelectBtn
+            selectBtn.setUnselected()
+        }
+        
+        userChoice = index
+        
+        if (userChoice >= 0) {
+            continueBtn.isEnabled = true
+        }
+    }
+}
