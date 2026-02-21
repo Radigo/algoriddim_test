@@ -9,12 +9,21 @@
 import UIKit
 
 class ATestViewController: UIViewController {
-    
     var pageIndex:Int = 0
+    var numPages = 4
     var selectChoices = ["I'm new to DJing", "I've used DJ apps before", "I'm a professional DJ"]
     var userChoice = -1
     
     var padding :CGFloat = 20
+    var bottomContainerHeightPortrait :CGFloat = 116
+    var bottomContainerHeightLandscape :CGFloat = 90
+    var columnCenter :CGFloat = 160
+    // The common layouts
+    var portraitLayoutCommon = [NSLayoutConstraint]()
+    var landscapeLayoutCommon = [NSLayoutConstraint]()
+    // Each page layouts (refreshed when changing page)
+    var portraitLayout = [NSLayoutConstraint]()
+    var landscapeLayout = [NSLayoutConstraint]()
                            
     private lazy var bg: UIView = {
         var bg = GradientBG()
@@ -144,18 +153,21 @@ class ATestViewController: UIViewController {
         return sv
     }()
     
-    private lazy var pageList: UIStackView = {
-        let sv = UIStackView()
-        sv.translatesAutoresizingMaskIntoConstraints = false
-        sv.axis = .horizontal
-        sv.spacing = 10
-        return sv
+    private lazy var pageList: UIPageControl = {
+        var control = UIPageControl()
+        control.translatesAutoresizingMaskIntoConstraints = false
+        control.numberOfPages = numPages
+        return control
     }()
     
     override func viewDidLoad() {
         super.viewDidLoad()
         setup()
         displayPage(pageIndex: self.pageIndex)
+    }
+    
+    override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
+        onLayoutUpdate(isLandscape: UIDevice.current.orientation.isLandscape)
     }
 }
 
@@ -165,16 +177,8 @@ private extension ATestViewController {
         view.addSubview(bg)
         view.addSubview(bottomContainer)
         view.addSubview(mainContainer)
-        
-        // Page Control
-        for _ in 0...3 {
-            let image = UIImage(named: "dot")
-            let dotView = UIImageView(image: image)
-            dotView.translatesAutoresizingMaskIntoConstraints = false
-            dotView.contentMode = .scaleAspectFit
-            pageList.addArrangedSubview(dotView)
-        }
         bottomContainer.addSubview(pageList)
+        bottomContainer.addSubview(continueBtn)
         
         NSLayoutConstraint.activate([
             // BG
@@ -184,44 +188,50 @@ private extension ATestViewController {
             bg.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             
             // Bottom Container
-            bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -116),
             bottomContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             bottomContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             bottomContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             
             // Main Container
             mainContainer.topAnchor.constraint(equalTo: view.topAnchor),
-            mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -116),
             mainContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             mainContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             
+            // Continue btn
+            continueBtn.topAnchor.constraint(equalTo: bottomContainer.topAnchor, constant: 10),
+            continueBtn.heightAnchor.constraint(equalToConstant: 44),
+            
             // Page Control
             pageList.centerXAnchor.constraint(equalTo: bottomContainer.centerXAnchor),
-            pageList.bottomAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -padding)
+            pageList.centerYAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -padding)
         ]);
+        
+        portraitLayoutCommon.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: padding))
+        portraitLayoutCommon.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -padding))
+        portraitLayoutCommon.append(bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightPortrait))
+        portraitLayoutCommon.append(mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightPortrait))
+        
+        landscapeLayoutCommon.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: 200))
+        landscapeLayoutCommon.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -200))
+        landscapeLayoutCommon.append(bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightLandscape))
+        landscapeLayoutCommon.append(mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightLandscape))
     }
     
     func displayPage(pageIndex: Int) {
         self.pageIndex = pageIndex
-        print("Display page ", self.pageIndex)
         
         // Update dots
-        if (pageIndex < 4) {
-            pageList.isHidden = false
-            for dot in pageList.arrangedSubviews {
-                dot.alpha = 0.5
-            }
-            pageList.arrangedSubviews[pageIndex].alpha = 1
-        } else {
-            pageList.isHidden = true
-        }
+        pageList.currentPage = self.pageIndex
+        
+        // Prepare next page set of constraints
+        portraitLayout.removeAll()
+        landscapeLayout.removeAll()
         
         switch (pageIndex) {
         case 0:
             // Welcome
             mainContainer.addSubview(logo)
             mainContainer.addSubview(welcomeLabel)
-            bottomContainer.addSubview(continueBtn)
             
             NSLayoutConstraint.activate([
                 // Logo
@@ -232,13 +242,6 @@ private extension ATestViewController {
                 // Welcome label
                 welcomeLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
                 welcomeLabel.bottomAnchor.constraint(equalTo: mainContainer.bottomAnchor, constant: -padding),
-                
-                // Continue btn
-                continueBtn.centerXAnchor.constraint(equalTo: bottomContainer.centerXAnchor),
-                continueBtn.topAnchor.constraint(equalTo: bottomContainer.topAnchor, constant: 10),
-                continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: padding),
-                continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -padding),
-                continueBtn.heightAnchor.constraint(equalToConstant: 44),
             ])
             
         case 1:
@@ -254,12 +257,9 @@ private extension ATestViewController {
             
             NSLayoutConstraint.activate([
                 // Logo
-                logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                logo.bottomAnchor.constraint(equalTo: hero.topAnchor, constant: -padding),
                 logo.widthAnchor.constraint(equalToConstant: 212),
                 
                 // Hero
-                hero.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
                 hero.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor),
                 hero.widthAnchor.constraint(equalToConstant: 310),
                 
@@ -274,6 +274,14 @@ private extension ATestViewController {
                 ada.topAnchor.constraint(equalTo: mixLabel.bottomAnchor, constant: padding),
                 ada.widthAnchor.constraint(equalToConstant: 202),
             ])
+            
+            portraitLayout.append(logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            portraitLayout.append(logo.bottomAnchor.constraint(equalTo: hero.topAnchor, constant: -padding))
+            portraitLayout.append(hero.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            
+            landscapeLayout.append(logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
+            landscapeLayout.append(logo.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            landscapeLayout.append(hero.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: columnCenter))
             
         case 2:
             // Transition from Mix
@@ -328,7 +336,7 @@ private extension ATestViewController {
             
         case 4:
             // Transition from Finale
-            continueBtn.removeFromSuperview()
+            continueBtn.isHidden = true
             
             // End screen
             view.addSubview(debugRestartBtn)
@@ -341,6 +349,8 @@ private extension ATestViewController {
         default:
             break
         }
+        
+        onLayoutUpdate(isLandscape: UIDevice.current.orientation.isLandscape)
     }
     
     @objc func onTapContinue(sender: UIButton) {
@@ -349,6 +359,7 @@ private extension ATestViewController {
     
     @objc func onTapRestart(sender: UIButton) {
         // Reset stuff
+        continueBtn.isHidden = false
         continueBtn.configuration?.title = "Continue"
         for view in selectorList.arrangedSubviews {
             view.removeFromSuperview()
@@ -356,7 +367,6 @@ private extension ATestViewController {
         }
         // Restart at first page
         displayPage(pageIndex: 0)
-        
         debugRestartBtn.removeFromSuperview()
     }
     
@@ -370,6 +380,20 @@ private extension ATestViewController {
         
         if (userChoice >= 0) {
             continueBtn.isEnabled = true
+        }
+    }
+    
+    func onLayoutUpdate(isLandscape: Bool) {
+        if (isLandscape) {
+            NSLayoutConstraint.deactivate(portraitLayoutCommon)
+            NSLayoutConstraint.deactivate(portraitLayout)
+            NSLayoutConstraint.activate(landscapeLayoutCommon)
+            NSLayoutConstraint.activate(landscapeLayout)
+        } else {
+            NSLayoutConstraint.deactivate(landscapeLayoutCommon)
+            NSLayoutConstraint.deactivate(landscapeLayout)
+            NSLayoutConstraint.activate(portraitLayoutCommon)
+            NSLayoutConstraint.activate(portraitLayout)
         }
     }
 }
