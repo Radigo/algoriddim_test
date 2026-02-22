@@ -14,10 +14,12 @@ class ATestViewController: UIViewController {
     var selectChoices = ["I'm new to DJing", "I've used DJ apps before", "I'm a professional DJ"]
     var userChoice = -1
     
+    var isDeviceLandscape = false
+    
     var padding :CGFloat = 20
     var bottomContainerHeightPortrait :CGFloat = 116
     var bottomContainerHeightLandscape :CGFloat = 90
-    var columnCenter :CGFloat = 160
+    var columnCenter :CGFloat = 150
     // The common layouts
     var portraitLayoutCommon = [NSLayoutConstraint]()
     var landscapeLayoutCommon = [NSLayoutConstraint]()
@@ -160,6 +162,17 @@ class ATestViewController: UIViewController {
         return control
     }()
     
+    func isLandscape()->Bool {
+        if (UIDevice.current.orientation == .unknown) {
+            let startupOrientation = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first?.windowScene?.interfaceOrientation
+            if (startupOrientation == .landscapeLeft || startupOrientation == .landscapeRight) {
+                return true
+            }
+        }
+        
+        return UIDevice.current.orientation.isLandscape
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         setup()
@@ -167,12 +180,15 @@ class ATestViewController: UIViewController {
     }
     
     override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
-        onLayoutUpdate(isLandscape: UIDevice.current.orientation.isLandscape)
+        isDeviceLandscape = isLandscape()
+        onLayoutUpdate(isLandscape: isDeviceLandscape)
     }
 }
 
 private extension ATestViewController {
     func setup() {
+        isDeviceLandscape = isLandscape()
+        
         // Commons
         view.addSubview(bg)
         view.addSubview(bottomContainer)
@@ -260,28 +276,31 @@ private extension ATestViewController {
                 logo.widthAnchor.constraint(equalToConstant: 212),
                 
                 // Hero
-                hero.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor),
                 hero.widthAnchor.constraint(equalToConstant: 310),
                 
-                // Mix
-                mixLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                mixLabel.topAnchor.constraint(equalTo: mainContainer.centerYAnchor),
-                mixLabel.leadingAnchor.constraint(lessThanOrEqualTo: mainContainer.leadingAnchor, constant: padding),
-                mixLabel.trailingAnchor.constraint(lessThanOrEqualTo: mainContainer.trailingAnchor, constant: -padding),
-                
                 // Ada
-                ada.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                ada.topAnchor.constraint(equalTo: mixLabel.bottomAnchor, constant: padding),
                 ada.widthAnchor.constraint(equalToConstant: 202),
             ])
             
             portraitLayout.append(logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
             portraitLayout.append(logo.bottomAnchor.constraint(equalTo: hero.topAnchor, constant: -padding))
             portraitLayout.append(hero.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            portraitLayout.append(hero.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            portraitLayout.append(mixLabel.topAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            portraitLayout.append(mixLabel.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: padding))
+            portraitLayout.append(mixLabel.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding))
+            portraitLayout.append(ada.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            portraitLayout.append(ada.topAnchor.constraint(equalTo: mixLabel.bottomAnchor, constant: padding))
             
             landscapeLayout.append(logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
             landscapeLayout.append(logo.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor))
             landscapeLayout.append(hero.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: columnCenter))
+            landscapeLayout.append(hero.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 40))
+            landscapeLayout.append(mixLabel.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: -20))
+            landscapeLayout.append(mixLabel.leadingAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            landscapeLayout.append(mixLabel.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding))
+            landscapeLayout.append(ada.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
+            landscapeLayout.append(ada.topAnchor.constraint(equalTo: logo.bottomAnchor, constant: padding))
             
         case 2:
             // Transition from Mix
@@ -305,24 +324,28 @@ private extension ATestViewController {
             
             NSLayoutConstraint.activate([
                 // Icon
-                icon.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                icon.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: -150),
                 icon.widthAnchor.constraint(equalToConstant: 80),
                 
                 // Welcome big
-                promptTitleLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                promptTitleLabel.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: -30),
+                promptTitleLabel.centerXAnchor.constraint(equalTo: icon.centerXAnchor),
+                promptTitleLabel.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 20),
                 
                 // Question
-                promptLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                promptLabel.topAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: -26),
-                
-                // Selector list
-                selectorList.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                selectorList.topAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 40),
-                selectorList.leadingAnchor.constraint(lessThanOrEqualTo: mainContainer.leadingAnchor, constant: 20),
-                selectorList.trailingAnchor.constraint(lessThanOrEqualTo: mainContainer.trailingAnchor, constant: -20)
+                promptLabel.centerXAnchor.constraint(equalTo: icon.centerXAnchor),
+                promptLabel.topAnchor.constraint(equalTo: promptTitleLabel.bottomAnchor),
             ])
+            
+            portraitLayout.append(icon.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            portraitLayout.append(icon.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: -150))
+            portraitLayout.append(selectorList.topAnchor.constraint(equalTo: promptLabel.bottomAnchor, constant: 40))
+            portraitLayout.append(selectorList.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: 20))
+            portraitLayout.append(selectorList.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -20))
+            
+            landscapeLayout.append(icon.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
+            landscapeLayout.append(icon.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            landscapeLayout.append(selectorList.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            landscapeLayout.append(selectorList.leadingAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            landscapeLayout.append(selectorList.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -20))
             
         case 3:
             // Transition from Select
@@ -350,7 +373,7 @@ private extension ATestViewController {
             break
         }
         
-        onLayoutUpdate(isLandscape: UIDevice.current.orientation.isLandscape)
+        onLayoutUpdate(isLandscape: isDeviceLandscape)
     }
     
     @objc func onTapContinue(sender: UIButton) {
