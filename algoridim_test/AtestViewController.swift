@@ -11,7 +11,14 @@ import UIKit
 class ATestViewController: UIViewController {
     var pageIndex:Int = 0
     var numPages = 4
-    var selectChoices = ["I'm new to DJing", "I've used DJ apps before", "I'm a professional DJ"]
+    var welcomeStr = "Welcome to djay!"
+    var mixStr = "Mix Your Favorite Music"
+    var selectTitleStr = "Welcome DJ"
+    var selectSubTitleStr = "What's your DJ skill level?"
+    var selectChoicesStr = ["I'm new to DJing", "I've used DJ apps before", "I'm a professional DJ"]
+    var constinueStr = "Continue"
+    var letsGoStr = "Let's go"
+    var doneStr = "Done"
     var userChoice = -1
     
     var isDeviceLandscape = false
@@ -21,8 +28,8 @@ class ATestViewController: UIViewController {
     var bottomContainerHeightLandscape :CGFloat = 90
     var columnCenter :CGFloat = 150
     // The common layouts
-    var portraitLayoutCommon = [NSLayoutConstraint]()
-    var landscapeLayoutCommon = [NSLayoutConstraint]()
+    var portraitLayoutSetup = [NSLayoutConstraint]()
+    var landscapeLayoutSetup = [NSLayoutConstraint]()
     // Each page layouts (refreshed when changing page)
     var portraitLayout = [NSLayoutConstraint]()
     var landscapeLayout = [NSLayoutConstraint]()
@@ -79,7 +86,7 @@ class ATestViewController: UIViewController {
     
     private lazy var continueBtn: UIButton = {
         var config = UIButton.Configuration.filled()
-        config.title = "Continue"
+        config.title = constinueStr
         config.baseBackgroundColor = UIColor(red: 51/255, green: 153/255, blue: 255/255, alpha: 1)
         config.baseForegroundColor = .white
         config.buttonSize = .large
@@ -108,7 +115,7 @@ class ATestViewController: UIViewController {
     private lazy var welcomeLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "Welcome to djay!"
+        label.text = welcomeStr
         label.textColor = .white
         label.font = .systemFont(ofSize: 20, weight: .medium)
         return label
@@ -117,7 +124,7 @@ class ATestViewController: UIViewController {
     private lazy var mixLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "Mix Your Favorite Music"
+        label.text = mixStr
         label.textColor = .white
         label.font = .systemFont(ofSize: 34, weight: .bold)
         label.numberOfLines = 2
@@ -130,7 +137,7 @@ class ATestViewController: UIViewController {
     private lazy var promptTitleLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "Welcome DJ"
+        label.text = selectTitleStr
         label.textColor = .white
         label.font = .systemFont(ofSize: 34, weight: .bold)
         return label
@@ -140,7 +147,7 @@ class ATestViewController: UIViewController {
     private lazy var promptLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "What's your DJ skill level?"
+        label.text = selectSubTitleStr
         label.textColor = .white
         label.alpha = 0.6
         label.font = .systemFont(ofSize: 20, weight: .medium)
@@ -222,15 +229,15 @@ private extension ATestViewController {
             pageList.centerYAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -padding)
         ]);
         
-        portraitLayoutCommon.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: padding))
-        portraitLayoutCommon.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -padding))
-        portraitLayoutCommon.append(bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightPortrait))
-        portraitLayoutCommon.append(mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightPortrait))
+        portraitLayoutSetup.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: padding))
+        portraitLayoutSetup.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -padding))
+        portraitLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightPortrait))
+        portraitLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightPortrait))
         
-        landscapeLayoutCommon.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: 200))
-        landscapeLayoutCommon.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -200))
-        landscapeLayoutCommon.append(bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightLandscape))
-        landscapeLayoutCommon.append(mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightLandscape))
+        landscapeLayoutSetup.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: 200))
+        landscapeLayoutSetup.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -200))
+        landscapeLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightLandscape))
+        landscapeLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightLandscape))
     }
     
     func displayPage(pageIndex: Int) {
@@ -314,12 +321,12 @@ private extension ATestViewController {
             mainContainer.addSubview(promptLabel)
             
             // Selector
-            for i in 0..<selectChoices.count {
-                let selectBtn = SelectBtn(action: { self.onSelect(index: i) }, strContent: selectChoices[i])
+            for i in 0..<selectChoicesStr.count {
+                let selectBtn = SelectBtn(action: { self.onSelect(index: i) }, strContent: selectChoicesStr[i])
                 selectorList.addArrangedSubview(selectBtn)
             }
             mainContainer.addSubview(selectorList)
-            continueBtn.configuration?.title = "Let's go"
+            continueBtn.configuration?.title = letsGoStr
             continueBtn.isEnabled = false
             
             NSLayoutConstraint.activate([
@@ -353,7 +360,7 @@ private extension ATestViewController {
             promptTitleLabel.removeFromSuperview()
             promptLabel.removeFromSuperview()
             selectorList.removeFromSuperview()
-            continueBtn.configuration?.title = "Done"
+            continueBtn.configuration?.title = doneStr
             // Finale
             print("User has chosen ", userChoice)
             
@@ -383,7 +390,7 @@ private extension ATestViewController {
     @objc func onTapRestart(sender: UIButton) {
         // Reset stuff
         continueBtn.isHidden = false
-        continueBtn.configuration?.title = "Continue"
+        continueBtn.configuration?.title = constinueStr
         for view in selectorList.arrangedSubviews {
             view.removeFromSuperview()
             selectorList.removeArrangedSubview(view)
@@ -408,14 +415,14 @@ private extension ATestViewController {
     
     func onLayoutUpdate(isLandscape: Bool) {
         if (isLandscape) {
-            NSLayoutConstraint.deactivate(portraitLayoutCommon)
+            NSLayoutConstraint.deactivate(portraitLayoutSetup)
             NSLayoutConstraint.deactivate(portraitLayout)
-            NSLayoutConstraint.activate(landscapeLayoutCommon)
+            NSLayoutConstraint.activate(landscapeLayoutSetup)
             NSLayoutConstraint.activate(landscapeLayout)
         } else {
-            NSLayoutConstraint.deactivate(landscapeLayoutCommon)
+            NSLayoutConstraint.deactivate(landscapeLayoutSetup)
             NSLayoutConstraint.deactivate(landscapeLayout)
-            NSLayoutConstraint.activate(portraitLayoutCommon)
+            NSLayoutConstraint.activate(portraitLayoutSetup)
             NSLayoutConstraint.activate(portraitLayout)
         }
     }

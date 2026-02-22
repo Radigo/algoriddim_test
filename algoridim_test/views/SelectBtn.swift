@@ -20,6 +20,10 @@ class SelectBtn: UIView {
         let btn = UIButton(configuration: config)
         btn.translatesAutoresizingMaskIntoConstraints = false
         btn.addTarget(self, action: #selector(onTapSelect), for: .touchUpInside)
+        
+        btn.layer.sublayers?[0].borderColor = CGColor(red: 51/255, green: 153/255, blue: 255/255, alpha: 0)
+        btn.layer.sublayers?[0].borderWidth = 2
+        btn.layer.sublayers?[0].cornerRadius = 12
         return btn
     }()
     
@@ -62,11 +66,15 @@ class SelectBtn: UIView {
     func setSelected() {
         checkOn.isHidden = false
         checkOff.isHidden = true
+        
+        selectBtn.layer.sublayers?[0].borderColor = CGColor(red: 51/255, green: 153/255, blue: 255/255, alpha: 1)
     }
     
     func setUnselected() {
         checkOn.isHidden = true
         checkOff.isHidden = false
+        
+        selectBtn.layer.sublayers?[0].borderColor = CGColor(red: 51/255, green: 153/255, blue: 255/255, alpha: 0)
     }
 }
 
