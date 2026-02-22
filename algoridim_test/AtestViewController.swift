@@ -11,6 +11,8 @@ import UIKit
 class ATestViewController: UIViewController {
     var pageIndex:Int = 0
     var numPages = 4
+    var userChoice = -1
+    
     var welcomeStr = "Welcome to djay!"
     var mixStr = "Mix Your Favorite Music"
     var selectTitleStr = "Welcome DJ"
@@ -19,13 +21,13 @@ class ATestViewController: UIViewController {
     var constinueStr = "Continue"
     var letsGoStr = "Let's go"
     var doneStr = "Done"
-    var userChoice = -1
+    var doneMessageStr = ["Welcome to the club. You made it!", "Welcome to the heartbeat of the night!", "We've been expecting you!"]
     
     var isDeviceLandscape = false
     
     var padding :CGFloat = 20
     var bottomContainerHeightPortrait :CGFloat = 116
-    var bottomContainerHeightLandscape :CGFloat = 90
+    var bottomContainerHeightLandscape :CGFloat = 116
     var columnCenter :CGFloat = 150
     // The common layouts
     var portraitLayoutSetup = [NSLayoutConstraint]()
@@ -169,6 +171,16 @@ class ATestViewController: UIViewController {
         return control
     }()
     
+    private lazy var finalMessage: UILabel = {
+        var label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.textColor = .white
+        label.font = .systemFont(ofSize: 34, weight: .bold)
+        label.numberOfLines = 3
+        label.textAlignment = .center
+        return label
+    }()
+    
     func isLandscape()->Bool {
         if (UIDevice.current.orientation == .unknown) {
             let startupOrientation = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first?.windowScene?.interfaceOrientation
@@ -211,7 +223,7 @@ private extension ATestViewController {
             bg.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             
             // Bottom Container
-            bottomContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            bottomContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
             bottomContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             bottomContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             
@@ -231,13 +243,13 @@ private extension ATestViewController {
         
         portraitLayoutSetup.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: padding))
         portraitLayoutSetup.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -padding))
-        portraitLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightPortrait))
-        portraitLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightPortrait))
+        portraitLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightPortrait))
+        portraitLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightPortrait))
         
         landscapeLayoutSetup.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: 200))
         landscapeLayoutSetup.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -200))
-        landscapeLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightLandscape))
-        landscapeLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomContainerHeightLandscape))
+        landscapeLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightLandscape))
+        landscapeLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightLandscape))
     }
     
     func displayPage(pageIndex: Int) {
@@ -255,6 +267,7 @@ private extension ATestViewController {
             // Welcome
             mainContainer.addSubview(logo)
             mainContainer.addSubview(welcomeLabel)
+            
             
             NSLayoutConstraint.activate([
                 // Logo
@@ -302,10 +315,10 @@ private extension ATestViewController {
             landscapeLayout.append(logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
             landscapeLayout.append(logo.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor))
             landscapeLayout.append(hero.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: columnCenter))
-            landscapeLayout.append(hero.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 40))
+            landscapeLayout.append(hero.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 60))
             landscapeLayout.append(mixLabel.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: -20))
             landscapeLayout.append(mixLabel.leadingAnchor.constraint(equalTo: mainContainer.centerXAnchor))
-            landscapeLayout.append(mixLabel.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding))
+            landscapeLayout.append(mixLabel.trailingAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: columnCenter * 2))
             landscapeLayout.append(ada.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
             landscapeLayout.append(ada.topAnchor.constraint(equalTo: logo.bottomAnchor, constant: padding))
             
@@ -349,10 +362,10 @@ private extension ATestViewController {
             portraitLayout.append(selectorList.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -20))
             
             landscapeLayout.append(icon.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
-            landscapeLayout.append(icon.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor))
-            landscapeLayout.append(selectorList.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            landscapeLayout.append(icon.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 30))
+            landscapeLayout.append(selectorList.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 30))
             landscapeLayout.append(selectorList.leadingAnchor.constraint(equalTo: mainContainer.centerXAnchor))
-            landscapeLayout.append(selectorList.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -20))
+            landscapeLayout.append(selectorList.trailingAnchor.constraint(equalTo: mainContainer.safeAreaLayoutGuide.trailingAnchor, constant: -20))
             
         case 3:
             // Transition from Select
@@ -361,20 +374,76 @@ private extension ATestViewController {
             promptLabel.removeFromSuperview()
             selectorList.removeFromSuperview()
             continueBtn.configuration?.title = doneStr
+            
             // Finale
-            print("User has chosen ", userChoice)
+            finalMessage.text = doneMessageStr[userChoice]
+            mainContainer.addSubview(finalMessage)
+            
+            NSLayoutConstraint.activate([
+                // Message
+                finalMessage.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
+                finalMessage.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor),
+                finalMessage.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: padding),
+                finalMessage.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding),
+            ])
+            
+            // Animate
+            let fadeInDuration :CGFloat = 0.3
+            
+            finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 0.001, y: 0.001)
+
+            switch (userChoice) {
+            case 0:
+                UIView.animate(withDuration: fadeInDuration, delay: 0, options: .curveEaseOut, animations: {
+                    self.finalMessage.transform = CGAffineTransform.identity
+                })
+            case 1:
+                UIView.animate(withDuration: fadeInDuration * 0.8, delay: 0, options: .curveEaseIn, animations: {
+                    self.finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 1.1, y: 1.1)
+                }) { finished in
+                    UIView.animate(withDuration: 0.15, animations: {
+                        self.finalMessage.transform = CGAffineTransform.identity
+                    })
+                }
+            case 2:
+                UIView.animate(withDuration: fadeInDuration * 0.6, delay: 0, options: .curveEaseIn, animations: {
+                    self.finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 1.2, y: 1.2)
+                }) { finished in
+                    UIView.animate(withDuration: 0.1, animations: {
+                        self.finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 0.9, y: 0.9)
+                    }) { finished in
+                        UIView.animate(withDuration: 0.1, animations: {
+                            self.finalMessage.transform = CGAffineTransform.identity
+                        }) { finished in
+                            UIView.animate(withDuration: 3, animations: {
+                                self.finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 1.3, y: 1.3)
+                            })
+                        }
+                    }
+                }
+            default:
+                break
+            }
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + fadeInDuration) {
+                let particles = Particles()
+                particles.confettis(areaSize: self.mainContainer.frame.size, intensity: self.userChoice)
+                self.mainContainer.addSubview(particles)
+            }
+            
             
         case 4:
             // Transition from Finale
             continueBtn.isHidden = true
+            finalMessage.removeFromSuperview()
             
             // End screen
             view.addSubview(debugRestartBtn)
             
             NSLayoutConstraint.activate([
-                // Selector list
+                // Debug
                 debugRestartBtn.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-                debugRestartBtn.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor)
+                debugRestartBtn.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
             ])
         default:
             break
