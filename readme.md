@@ -3,7 +3,7 @@
 ## Engineering Task
 ### Task
 - Create a 4 step onboarding flow for an iPhone application.
--Implement the design and transitions for steps 1-3 from this Figma Design. You can also view a Figma prototype of this design here.
+- Implement the design and transitions for steps 1-3 from this Figma Design. You can also view a Figma prototype of this design here.
 - For step 4, use the skill level selected by the user to show an appropriate congratulations style page.
 ### Requirements
 - Use UIKit.
@@ -47,12 +47,8 @@ I built the "Selector" buttons by hand where there probably was a way to use rea
 
 **Responsiveness**
 
-There are probably cleaner ways to get it done right. I ended up needing to keep track of 'isDeviceLandscape' at startup and on each orientation change to make sure all refresh behave properly. My testplan was to startup at a given orientation, change page, change orientation and so on until the end, then start again on the other orientation.
+There are probably cleaner ways to get it done right. I ended up needing to keep track of 'isDeviceLandscape' at startup and on each orientation change to make sure all refreshes behave properly. My testplan was to startup at a given orientation, change page, change orientation and so on until the end, then start again on the other starting orientation.
 
-There are also pros and cons on the choices I made with layout constraints. I usually try to update as few as possible when I can hence the probably over-complicated management of constraints. We have a setup and per-page arrays of constraints for each orientation, and in addition each page adds a 'common' constraint for views that won't change with orientation.
+There are also pros and cons on the choices I made with layout constraints. We have four sets of constraints, two (portrait & landscape) for persistent views ('setup') and two (portrait & landscape) for dynamic views. I usually try to update as few as possible when I can but I opted to activate and deactivate all constraints every time the orientation or page changes.
 ### About AI
 Because I needed to learn and understand what I was doing I chose not to use any AI support to write the code. I feel more confident correcting AI code when I have a better overview of the language. I borrowed some code over various tutorials, Stack Overflow posts, and arranged them to match my expectations.
-## Known issues
-At some point a long stall appeared when entering the app: the first button takes some time to react. The duration depends on the simulator (longer on older devices) revealing an issue affecting the raw performances of the app. This appeared after integrating the burst image sequence but I was unable to profile it due to a lack of time after the first submission.
-
-I'm investigating on it and will update

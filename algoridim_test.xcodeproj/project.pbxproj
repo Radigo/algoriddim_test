@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F9A58D102F4F5B6800D8D1C5 /* Spine in Frameworks */ = {isa = PBXBuildFile; productRef = F9A58D0F2F4F5B6800D8D1C5 /* Spine */; };
+		F9A58D122F4F5B6800D8D1C5 /* SpineCppLite in Frameworks */ = {isa = PBXBuildFile; productRef = F9A58D112F4F5B6800D8D1C5 /* SpineCppLite */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		F90AEF402F45E3DC00F76DA3 /* algoridim_test.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = algoridim_test.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +41,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F9A58D122F4F5B6800D8D1C5 /* SpineCppLite in Frameworks */,
+				F9A58D102F4F5B6800D8D1C5 /* Spine in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +85,8 @@
 			);
 			name = algoridim_test;
 			packageProductDependencies = (
+				F9A58D0F2F4F5B6800D8D1C5 /* Spine */,
+				F9A58D112F4F5B6800D8D1C5 /* SpineCppLite */,
 			);
 			productName = algoridim_test;
 			productReference = F90AEF402F45E3DC00F76DA3 /* algoridim_test.app */;
@@ -107,6 +116,9 @@
 			);
 			mainGroup = F90AEF372F45E3DC00F76DA3;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F9A58D0E2F4F5B6800D8D1C5 /* XCRemoteSwiftPackageReference "spine-runtimes" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F90AEF412F45E3DC00F76DA3 /* Products */;
 			projectDirPath = "";
@@ -345,6 +357,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F9A58D0E2F4F5B6800D8D1C5 /* XCRemoteSwiftPackageReference "spine-runtimes" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/esotericsoftware/spine-runtimes.git";
+			requirement = {
+				branch = 4.2;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F9A58D0F2F4F5B6800D8D1C5 /* Spine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F9A58D0E2F4F5B6800D8D1C5 /* XCRemoteSwiftPackageReference "spine-runtimes" */;
+			productName = Spine;
+		};
+		F9A58D112F4F5B6800D8D1C5 /* SpineCppLite */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F9A58D0E2F4F5B6800D8D1C5 /* XCRemoteSwiftPackageReference "spine-runtimes" */;
+			productName = SpineCppLite;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F90AEF382F45E3DC00F76DA3 /* Project object */;
 }

@@ -67,7 +67,11 @@ class SelectBtn: UIView {
         checkOn.isHidden = false
         checkOff.isHidden = true
         
-        selectBtn.layer.sublayers?[0].borderColor = CGColor(red: 51/255, green: 153/255, blue: 255/255, alpha: 1)
+        selectBtn.layer.sublayers?[0].borderColor = CGColor(red: 255/255, green: 255/255, blue: 255/255, alpha: 1)
+        
+        UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseOut, animations: {
+            self.selectBtn.layer.sublayers?[0].borderColor = CGColor(red: 51/255, green: 153/255, blue: 255/255, alpha: 1)
+        })
     }
     
     func setUnselected() {

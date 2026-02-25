@@ -1,4 +1,5 @@
 import UIKit
+import Spine
 
 class Particles: UIView {
     override init(frame: CGRect = .zero) {
@@ -15,7 +16,7 @@ class Particles: UIView {
         
         for i in 0..<numBursts[intensity] {
             let delay :CGFloat = CGFloat(i) * 0.2
-            let lifeTime :Float = (i < 4) ? 1.5 : 4.0
+            let lifeTime :Float = (i < 4) ? 1.5 : 4
             
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 self.emitConfettis(origin: CGPoint(x: areaSize.width * 0.2 + Double.random(in: 0...areaSize.width * 0.8), y: areaSize.height * 0.3 + Double.random(in: 0...areaSize.height * 0.6)),

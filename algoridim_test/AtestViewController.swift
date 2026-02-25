@@ -35,6 +35,11 @@ class ATestViewController: UIViewController {
     // Each page layouts (refreshed when changing page)
     var portraitLayout = [NSLayoutConstraint]()
     var landscapeLayout = [NSLayoutConstraint]()
+    
+    var fadeInDuration = 0.15
+    var fadeOutDuration = 0.1
+    var scaleOutDuration = 0.25
+    var scaleOutValue = 1.8
                            
     private lazy var bg: UIView = {
         var bg = GradientBG()
@@ -215,41 +220,53 @@ private extension ATestViewController {
         bottomContainer.addSubview(pageList)
         bottomContainer.addSubview(continueBtn)
         
-        NSLayoutConstraint.activate([
-            // BG
-            bg.topAnchor.constraint(equalTo: view.topAnchor),
-            bg.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            bg.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            bg.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            
-            // Bottom Container
-            bottomContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            bottomContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            bottomContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            
-            // Main Container
-            mainContainer.topAnchor.constraint(equalTo: view.topAnchor),
-            mainContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            mainContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            
-            // Continue btn
-            continueBtn.topAnchor.constraint(equalTo: bottomContainer.topAnchor, constant: 10),
-            continueBtn.heightAnchor.constraint(equalToConstant: 44),
-            
-            // Page Control
-            pageList.centerXAnchor.constraint(equalTo: bottomContainer.centerXAnchor),
-            pageList.centerYAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -padding)
-        ]);
-        
+        // BG
+        portraitLayoutSetup.append(bg.topAnchor.constraint(equalTo: view.topAnchor))
+        portraitLayoutSetup.append(bg.bottomAnchor.constraint(equalTo: view.bottomAnchor))
+        portraitLayoutSetup.append(bg.leadingAnchor.constraint(equalTo: view.leadingAnchor))
+        portraitLayoutSetup.append(bg.trailingAnchor.constraint(equalTo: view.trailingAnchor))
+        // Bottom Container
+        portraitLayoutSetup.append(bottomContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor))
+        portraitLayoutSetup.append(bottomContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor))
+        portraitLayoutSetup.append(bottomContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor))
+        portraitLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightPortrait))
+        // Main Container
+        portraitLayoutSetup.append(mainContainer.topAnchor.constraint(equalTo: view.topAnchor))
+        portraitLayoutSetup.append(mainContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor))
+        portraitLayoutSetup.append(mainContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor))
+        portraitLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightPortrait))
+        // Continue btn
+        portraitLayoutSetup.append(continueBtn.topAnchor.constraint(equalTo: bottomContainer.topAnchor, constant: 10))
+        portraitLayoutSetup.append(continueBtn.heightAnchor.constraint(equalToConstant: 44))
         portraitLayoutSetup.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: padding))
         portraitLayoutSetup.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -padding))
-        portraitLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightPortrait))
-        portraitLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightPortrait))
+        // Page Control
+        portraitLayoutSetup.append(pageList.centerXAnchor.constraint(equalTo: bottomContainer.centerXAnchor))
+        portraitLayoutSetup.append(pageList.centerYAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -padding))
         
+        // BG
+        landscapeLayoutSetup.append(bg.topAnchor.constraint(equalTo: view.topAnchor))
+        landscapeLayoutSetup.append(bg.bottomAnchor.constraint(equalTo: view.bottomAnchor))
+        landscapeLayoutSetup.append(bg.leadingAnchor.constraint(equalTo: view.leadingAnchor))
+        landscapeLayoutSetup.append(bg.trailingAnchor.constraint(equalTo: view.trailingAnchor))
+        // Bottom Container
+        landscapeLayoutSetup.append(bottomContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor))
+        landscapeLayoutSetup.append(bottomContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor))
+        landscapeLayoutSetup.append(bottomContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor))
+        landscapeLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightLandscape))
+        // Main Container
+        landscapeLayoutSetup.append(mainContainer.topAnchor.constraint(equalTo: view.topAnchor))
+        landscapeLayoutSetup.append(mainContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor))
+        landscapeLayoutSetup.append(mainContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor))
+        landscapeLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightLandscape))
+        // Continue btn
+        landscapeLayoutSetup.append(continueBtn.topAnchor.constraint(equalTo: bottomContainer.topAnchor, constant: 10))
+        landscapeLayoutSetup.append(continueBtn.heightAnchor.constraint(equalToConstant: 44))
         landscapeLayoutSetup.append(continueBtn.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: 200))
         landscapeLayoutSetup.append(continueBtn.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -200))
-        landscapeLayoutSetup.append(bottomContainer.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightLandscape))
-        landscapeLayoutSetup.append(mainContainer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -bottomContainerHeightLandscape))
+        // Page Control
+        landscapeLayoutSetup.append(pageList.centerXAnchor.constraint(equalTo: bottomContainer.centerXAnchor))
+        landscapeLayoutSetup.append(pageList.centerYAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -padding))
     }
     
     func displayPage(pageIndex: Int) {
@@ -264,26 +281,45 @@ private extension ATestViewController {
         
         switch (pageIndex) {
         case 0:
+            // Init transition
+            continueBtn.transform = CGAffineTransform.init(translationX: 0, y: 50)
+            continueBtn.alpha = 0
+            UIView.animate(withDuration: fadeInDuration, delay: 0.3, options: .curveEaseOut, animations: {
+                self.continueBtn.transform = CGAffineTransform.identity
+                self.continueBtn.alpha = 1
+            })
+            
             // Welcome
             mainContainer.addSubview(logo)
             mainContainer.addSubview(welcomeLabel)
             
+            // Logo
+            portraitLayout.append(logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            portraitLayout.append(logo.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            portraitLayout.append(logo.widthAnchor.constraint(equalToConstant: 212))
             
-            NSLayoutConstraint.activate([
-                // Logo
-                logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                logo.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor),
-                logo.widthAnchor.constraint(equalToConstant: 212),
-                
-                // Welcome label
-                welcomeLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                welcomeLabel.bottomAnchor.constraint(equalTo: mainContainer.bottomAnchor, constant: -padding),
-            ])
+            // Welcome label
+            portraitLayout.append(welcomeLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            portraitLayout.append(welcomeLabel.bottomAnchor.constraint(equalTo: mainContainer.bottomAnchor, constant: -padding))
+            
+            // Logo
+            landscapeLayout.append(logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            landscapeLayout.append(logo.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            landscapeLayout.append(logo.widthAnchor.constraint(equalToConstant: 212))
+            
+            // Welcome label
+            landscapeLayout.append(welcomeLabel.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            landscapeLayout.append(welcomeLabel.bottomAnchor.constraint(equalTo: mainContainer.bottomAnchor, constant: -padding))
             
         case 1:
             // Transition from Welcome
             logo.removeFromSuperview()
-            welcomeLabel.removeFromSuperview()
+            UIView.animate(withDuration: fadeOutDuration, delay: 0, options: .curveEaseOut, animations: {
+                self.welcomeLabel.transform = CGAffineTransform.init(translationX: 0, y: 50)
+                self.welcomeLabel.alpha = 0
+            }, completion: { _ in
+                self.welcomeLabel.removeFromSuperview()
+            })
             
             // Mix
             view.addSubview(logo)
@@ -291,43 +327,94 @@ private extension ATestViewController {
             view.addSubview(mixLabel)
             view.addSubview(ada)
             
-            NSLayoutConstraint.activate([
-                // Logo
-                logo.widthAnchor.constraint(equalToConstant: 212),
-                
-                // Hero
-                hero.widthAnchor.constraint(equalToConstant: 310),
-                
-                // Ada
-                ada.widthAnchor.constraint(equalToConstant: 202),
-            ])
+            logo.transform = CGAffineTransform.init(translationX: 0, y: 100)
+            logo.alpha = 0
+            UIView.animate(withDuration: fadeInDuration, delay: 0, options: .curveEaseOut, animations: {
+                self.logo.transform = CGAffineTransform.identity
+                self.logo.alpha = 1
+            })
             
+            hero.transform = CGAffineTransform.init(translationX: 0, y: 50)
+            hero.alpha = 0
+            UIView.animate(withDuration: fadeInDuration, delay: 0.05, options: .curveEaseOut, animations: {
+                self.hero.transform = CGAffineTransform.identity
+                self.hero.alpha = 1
+            })
+            
+            mixLabel.transform = CGAffineTransform.init(translationX: 0, y: -50)
+            mixLabel.alpha = 0
+            UIView.animate(withDuration: fadeInDuration, delay: 0.1, options: .curveEaseOut, animations: {
+                self.mixLabel.transform = CGAffineTransform.identity
+                self.mixLabel.alpha = 1
+            })
+            
+            ada.transform = CGAffineTransform.init(translationX: 0, y: -100)
+            ada.alpha = 0
+            UIView.animate(withDuration: fadeInDuration, delay: 0.15, options: .curveEaseOut, animations: {
+                self.ada.transform = CGAffineTransform.identity
+                self.ada.alpha = 1
+            })
+            
+            // Logo
+            portraitLayout.append(logo.widthAnchor.constraint(equalToConstant: 212))
             portraitLayout.append(logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
             portraitLayout.append(logo.bottomAnchor.constraint(equalTo: hero.topAnchor, constant: -padding))
+            // Hero
+            portraitLayout.append(hero.widthAnchor.constraint(equalToConstant: 310))
             portraitLayout.append(hero.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
             portraitLayout.append(hero.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            // Mix
             portraitLayout.append(mixLabel.topAnchor.constraint(equalTo: mainContainer.centerYAnchor))
             portraitLayout.append(mixLabel.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: padding))
             portraitLayout.append(mixLabel.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding))
+            // Ada
+            portraitLayout.append(ada.widthAnchor.constraint(equalToConstant: 202))
             portraitLayout.append(ada.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
             portraitLayout.append(ada.topAnchor.constraint(equalTo: mixLabel.bottomAnchor, constant: padding))
             
+            // Logo
+            landscapeLayout.append(logo.widthAnchor.constraint(equalToConstant: 212))
             landscapeLayout.append(logo.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
             landscapeLayout.append(logo.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            // Hero
+            landscapeLayout.append(hero.widthAnchor.constraint(equalToConstant: 310))
             landscapeLayout.append(hero.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: columnCenter))
             landscapeLayout.append(hero.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 60))
+            // Mix
             landscapeLayout.append(mixLabel.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: -20))
             landscapeLayout.append(mixLabel.leadingAnchor.constraint(equalTo: mainContainer.centerXAnchor))
             landscapeLayout.append(mixLabel.trailingAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: columnCenter * 2))
+            // Ada
+            landscapeLayout.append(ada.widthAnchor.constraint(equalToConstant: 202))
             landscapeLayout.append(ada.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
             landscapeLayout.append(ada.topAnchor.constraint(equalTo: logo.bottomAnchor, constant: padding))
             
         case 2:
             // Transition from Mix
-            logo.removeFromSuperview()
-            hero.removeFromSuperview()
-            mixLabel.removeFromSuperview()
-            ada.removeFromSuperview()
+            UIView.animate(withDuration: fadeOutDuration, delay: 0, options: .curveEaseOut, animations: {
+                self.logo.transform = CGAffineTransform.init(translationX: -500, y: 0)
+                self.logo.alpha = 0
+            }, completion: { _ in
+                self.logo.removeFromSuperview()
+            })
+            UIView.animate(withDuration: fadeOutDuration, delay: 0, options: .curveEaseOut, animations: {
+                self.hero.transform = CGAffineTransform.init(translationX: -500, y: 0)
+                self.hero.alpha = 0
+            }, completion: { _ in
+                self.hero.removeFromSuperview()
+            })
+            UIView.animate(withDuration: fadeOutDuration, delay: 0, options: .curveEaseOut, animations: {
+                self.mixLabel.transform = CGAffineTransform.init(translationX: -500, y: 0)
+                self.mixLabel.alpha = 0
+            }, completion: { _ in
+                self.mixLabel.removeFromSuperview()
+            })
+            UIView.animate(withDuration: fadeOutDuration, delay: 0, options: .curveEaseOut, animations: {
+                self.ada.transform = CGAffineTransform.init(translationX: -500, y: 0)
+                self.ada.alpha = 0
+            }, completion: { _ in
+                self.ada.removeFromSuperview()
+            })
             
             mainContainer.addSubview(icon)
             mainContainer.addSubview(promptTitleLabel)
@@ -342,84 +429,163 @@ private extension ATestViewController {
             continueBtn.configuration?.title = letsGoStr
             continueBtn.isEnabled = false
             
-            NSLayoutConstraint.activate([
-                // Icon
-                icon.widthAnchor.constraint(equalToConstant: 80),
-                
-                // Welcome big
-                promptTitleLabel.centerXAnchor.constraint(equalTo: icon.centerXAnchor),
-                promptTitleLabel.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 20),
-                
-                // Question
-                promptLabel.centerXAnchor.constraint(equalTo: icon.centerXAnchor),
-                promptLabel.topAnchor.constraint(equalTo: promptTitleLabel.bottomAnchor),
-            ])
+            icon.transform = CGAffineTransform.init(translationX: 500, y: 0)
+            icon.alpha = 0
+            UIView.animate(withDuration: fadeInDuration, delay: 0, options: .curveEaseOut, animations: {
+                self.icon.transform = CGAffineTransform.identity
+                self.icon.alpha = 1
+            })
             
+            promptTitleLabel.transform = CGAffineTransform.init(translationX: 500, y: 0)
+            promptTitleLabel.alpha = 0
+            UIView.animate(withDuration: fadeInDuration, delay: 0.05, options: .curveEaseOut, animations: {
+                self.promptTitleLabel.transform = CGAffineTransform.identity
+                self.promptTitleLabel.alpha = 1
+            })
+            
+            promptLabel.transform = CGAffineTransform.init(translationX: 500, y: 0)
+            promptLabel.alpha = 0
+            UIView.animate(withDuration: fadeInDuration, delay: 0.1, options: .curveEaseOut, animations: {
+                self.promptLabel.transform = CGAffineTransform.identity
+                self.promptLabel.alpha = 1
+            })
+            
+            selectorList.transform = CGAffineTransform.init(translationX: 500, y: 0)
+            selectorList.alpha = 0
+            UIView.animate(withDuration: fadeInDuration, delay: 0.15, options: .curveEaseOut, animations: {
+                self.selectorList.transform = CGAffineTransform.identity
+                self.selectorList.alpha = 1
+            })
+            
+            // Icon
+            portraitLayout.append(icon.widthAnchor.constraint(equalToConstant: 80))
             portraitLayout.append(icon.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
             portraitLayout.append(icon.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: -150))
+            // Welcome big
+            portraitLayout.append(promptTitleLabel.centerXAnchor.constraint(equalTo: icon.centerXAnchor))
+            portraitLayout.append(promptTitleLabel.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 20))
+            // Question
+            portraitLayout.append(promptLabel.centerXAnchor.constraint(equalTo: icon.centerXAnchor))
+            portraitLayout.append(promptLabel.topAnchor.constraint(equalTo: promptTitleLabel.bottomAnchor))
+            // Selector List
             portraitLayout.append(selectorList.topAnchor.constraint(equalTo: promptLabel.bottomAnchor, constant: 40))
             portraitLayout.append(selectorList.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: 20))
             portraitLayout.append(selectorList.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -20))
             
+            // Icon
+            landscapeLayout.append(icon.widthAnchor.constraint(equalToConstant: 80))
             landscapeLayout.append(icon.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor, constant: -columnCenter))
             landscapeLayout.append(icon.bottomAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 30))
+            // Welcome big
+            landscapeLayout.append(promptTitleLabel.centerXAnchor.constraint(equalTo: icon.centerXAnchor))
+            landscapeLayout.append(promptTitleLabel.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 20))
+            // Question
+            landscapeLayout.append(promptLabel.centerXAnchor.constraint(equalTo: icon.centerXAnchor))
+            landscapeLayout.append(promptLabel.topAnchor.constraint(equalTo: promptTitleLabel.bottomAnchor))
+            // Selector List
             landscapeLayout.append(selectorList.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor, constant: 30))
             landscapeLayout.append(selectorList.leadingAnchor.constraint(equalTo: mainContainer.centerXAnchor))
             landscapeLayout.append(selectorList.trailingAnchor.constraint(equalTo: mainContainer.safeAreaLayoutGuide.trailingAnchor, constant: -20))
             
         case 3:
             // Transition from Select
-            icon.removeFromSuperview()
-            promptTitleLabel.removeFromSuperview()
-            promptLabel.removeFromSuperview()
-            selectorList.removeFromSuperview()
+            UIView.animate(withDuration: scaleOutDuration, delay: 0, options: .curveEaseOut, animations: {
+                if (self.isDeviceLandscape) {
+                    self.icon.transform = CGAffineTransform(translationX: -500, y: 0)
+                } else {
+                    self.icon.transform = CGAffineTransform(translationX: 0, y: -100)
+                }
+                self.icon.alpha = 0
+                
+                if (self.isDeviceLandscape) {
+                    self.promptTitleLabel.transform = CGAffineTransform(translationX: -500, y: 0)
+                } else {
+                    self.promptTitleLabel.transform = CGAffineTransform(translationX: 0, y: -50)
+                }
+                self.promptTitleLabel.alpha = 0
+                
+                if (self.isDeviceLandscape) {
+                    self.promptLabel.transform = CGAffineTransform(translationX: -500, y: 0)
+                } else {
+                    self.promptLabel.transform = CGAffineTransform(translationX: 0, y: 0)
+                }
+                self.promptLabel.alpha = 0
+                
+                if (self.isDeviceLandscape) {
+                    self.selectorList.transform = CGAffineTransform(translationX: 500, y: 0)
+                } else {
+                    self.selectorList.transform = CGAffineTransform(translationX: 0, y: 100)
+                }
+                self.selectorList.alpha = 0
+            }, completion: { _ in
+                self.icon.removeFromSuperview()
+                self.promptTitleLabel.removeFromSuperview()
+                self.promptLabel.removeFromSuperview()
+                self.selectorList.removeFromSuperview()
+            })
             continueBtn.configuration?.title = doneStr
             
             // Finale
             finalMessage.text = doneMessageStr[userChoice]
             mainContainer.addSubview(finalMessage)
             
-            NSLayoutConstraint.activate([
-                // Message
-                finalMessage.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor),
-                finalMessage.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor),
-                finalMessage.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: padding),
-                finalMessage.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding),
-            ])
+            // Message
+            portraitLayout.append(finalMessage.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            portraitLayout.append(finalMessage.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            portraitLayout.append(finalMessage.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: padding))
+            portraitLayout.append(finalMessage.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding))
+            
+            // Message
+            landscapeLayout.append(finalMessage.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
+            landscapeLayout.append(finalMessage.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor))
+            landscapeLayout.append(finalMessage.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: padding))
+            landscapeLayout.append(finalMessage.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding))
             
             // Animate
-            let fadeInDuration :CGFloat = 0.3
+            var fadeInDuration :CGFloat = 0.3
             
-            finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 0.001, y: 0.001)
+            let initPerspectiveTransform = CATransform3DScale(CATransform3DIdentity, 0.01, 0.01, 0.01)
+            var targetPerspectiveTransform = CATransform3DIdentity
+            targetPerspectiveTransform.m34 = -0.002// Affect projection to increase perspective
+            targetPerspectiveTransform = CATransform3DTranslate(targetPerspectiveTransform, -10, 0, 0)// SLight offset to the right to compensate perspective
+            targetPerspectiveTransform = CATransform3DRotate(targetPerspectiveTransform, -0.2 * .pi, -1.0, 1.0, -0.2)
+            targetPerspectiveTransform = CATransform3DScale(targetPerspectiveTransform, 1, 1, 1)
+            
+            finalMessage.transform3D = initPerspectiveTransform
 
             switch (userChoice) {
             case 0:
+                fadeInDuration = 0.2
                 UIView.animate(withDuration: fadeInDuration, delay: 0, options: .curveEaseOut, animations: {
-                    self.finalMessage.transform = CGAffineTransform.identity
-                })
-            case 1:
-                UIView.animate(withDuration: fadeInDuration * 0.8, delay: 0, options: .curveEaseIn, animations: {
-                    self.finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 1.1, y: 1.1)
+                    var perspectiveTransform = targetPerspectiveTransform
+                    perspectiveTransform = CATransform3DScale(perspectiveTransform, 1.2, 1.2, 1.2)
+                    self.finalMessage.transform3D = perspectiveTransform
                 }) { finished in
-                    UIView.animate(withDuration: 0.15, animations: {
-                        self.finalMessage.transform = CGAffineTransform.identity
+                    UIView.animate(withDuration: 0.1, animations: {
+                        self.finalMessage.transform3D = targetPerspectiveTransform
+                    })
+                }
+            case 1:
+                fadeInDuration = 0.2
+                UIView.animate(withDuration: fadeInDuration, delay: 0, options: .curveEaseOut, animations: {
+                    var perspectiveTransform = targetPerspectiveTransform
+                    perspectiveTransform = CATransform3DScale(perspectiveTransform, 1.2, 1.2, 1.2)
+                    self.finalMessage.transform3D = perspectiveTransform
+                }) { finished in
+                    UIView.animate(withDuration: 0.1, animations: {
+                        self.finalMessage.transform3D = targetPerspectiveTransform
                     })
                 }
             case 2:
-                UIView.animate(withDuration: fadeInDuration * 0.6, delay: 0, options: .curveEaseIn, animations: {
-                    self.finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 1.2, y: 1.2)
+                fadeInDuration = 0.2
+                UIView.animate(withDuration: fadeInDuration, delay: 0, options: .curveEaseOut, animations: {
+                    var perspectiveTransform = targetPerspectiveTransform
+                    perspectiveTransform = CATransform3DScale(perspectiveTransform, 1.3, 1.3, 1.3)
+                    self.finalMessage.transform3D = perspectiveTransform
                 }) { finished in
                     UIView.animate(withDuration: 0.1, animations: {
-                        self.finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 0.9, y: 0.9)
-                    }) { finished in
-                        UIView.animate(withDuration: 0.1, animations: {
-                            self.finalMessage.transform = CGAffineTransform.identity
-                        }) { finished in
-                            UIView.animate(withDuration: 3, animations: {
-                                self.finalMessage.transform = CGAffineTransform.identity.scaledBy(x: 1.3, y: 1.3)
-                            })
-                        }
-                    }
+                        self.finalMessage.transform3D = targetPerspectiveTransform
+                    })
                 }
             default:
                 break
@@ -458,6 +624,10 @@ private extension ATestViewController {
     
     @objc func onTapRestart(sender: UIButton) {
         // Reset stuff
+        logo.transform = CGAffineTransform.identity
+        logo.alpha = 1
+        welcomeLabel.transform = CGAffineTransform.identity
+        welcomeLabel.alpha = 1
         continueBtn.isHidden = false
         continueBtn.configuration?.title = constinueStr
         for view in selectorList.arrangedSubviews {
