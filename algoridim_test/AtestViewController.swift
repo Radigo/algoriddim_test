@@ -7,6 +7,29 @@
 
 
 import UIKit
+import SwiftUI
+import Spine
+
+struct SpineAnimation: View {
+    var controller = SpineController(
+        onInitialized: { controller in
+            controller.animationState.setAnimationByName(
+                trackIndex: 0,
+                animationName: "fx",
+                loop: true
+            )
+        }
+    )
+
+    var body: some View {
+        SpineView(
+            from: .bundle(atlasFileName: "fx_spaceloot_aura.atlas", skeletonFileName: "fx_spaceloot_aura.skel"),
+            controller: controller,
+            mode: .fit,
+            alignment: .center
+        )
+    }
+}
 
 class ATestViewController: UIViewController {
     var pageIndex:Int = 0
@@ -184,6 +207,21 @@ class ATestViewController: UIViewController {
         label.numberOfLines = 3
         label.textAlignment = .center
         return label
+    }()
+    
+    private lazy var particles: Particles = {
+        let particles = Particles()
+        return particles
+    }()
+    
+    private lazy var spineAnimation: UIView = {
+        let swiftUIView = SpineAnimation() // swiftUIView is View
+        let viewCtrl = UIHostingController(rootView: swiftUIView)
+        viewCtrl.view.frame = view.bounds
+        viewCtrl.view.backgroundColor = UIColor(white: 1, alpha: 0)
+        viewCtrl.view.isUserInteractionEnabled = false
+        addChild(viewCtrl)
+        return viewCtrl.view
     }()
     
     func isLandscape()->Bool {
@@ -547,9 +585,12 @@ private extension ATestViewController {
             let initPerspectiveTransform = CATransform3DScale(CATransform3DIdentity, 0.01, 0.01, 0.01)
             var targetPerspectiveTransform = CATransform3DIdentity
             targetPerspectiveTransform.m34 = -0.002// Affect projection to increase perspective
-            targetPerspectiveTransform = CATransform3DTranslate(targetPerspectiveTransform, -10, 0, 0)// SLight offset to the right to compensate perspective
+            targetPerspectiveTransform = CATransform3DTranslate(targetPerspectiveTransform, -10, 0, 0)// Slight offset to the right to compensate perspective
             targetPerspectiveTransform = CATransform3DRotate(targetPerspectiveTransform, -0.2 * .pi, -1.0, 1.0, -0.2)
             targetPerspectiveTransform = CATransform3DScale(targetPerspectiveTransform, 1, 1, 1)
+            
+            // TODO: a more dynamic entrance of the label (more rotation, more impact)
+            // TODO: a spine layer with light effects
             
             finalMessage.transform3D = initPerspectiveTransform
 
@@ -591,17 +632,21 @@ private extension ATestViewController {
                 break
             }
             
-            DispatchQueue.main.asyncAfter(deadline: .now() + fadeInDuration) {
-                let particles = Particles()
-                particles.confettis(areaSize: self.mainContainer.frame.size, intensity: self.userChoice)
-                self.mainContainer.addSubview(particles)
+            DispatchQueue.main.asyncAfter(deadline: .now() + fadeInDuration + 1) {
+                self.particles.confettis(areaSize: self.mainContainer.frame.size, intensity: self.userChoice)
+                self.mainContainer.addSubview(self.particles)
+                // Unpleasant solution to avoir particles popping out when emitted (it seems that emitter has started emitting before we call him)
+                self.particles.alpha = 0
+                UIView.animate(withDuration: 0.5, animations: {
+                    self.particles.alpha = 1
+                })
             }
-            
             
         case 4:
             // Transition from Finale
             continueBtn.isHidden = true
             finalMessage.removeFromSuperview()
+            particles.removeFromSuperview()
             
             // End screen
             view.addSubview(debugRestartBtn)

@@ -1,0 +1,12 @@
+fx_spaceloot_aura.png
+size:198,181
+filter:MipMapNearestLinear,MipMapLinearNearest
+scale:0.5
+particules_rainbow
+bounds:0,120,192,61
+purple_aura_placeholder
+bounds:0,0,118,119
+rotate:90
+ray_common
+bounds:121,39,79,77
+rotate:90
