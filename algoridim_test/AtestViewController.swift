@@ -7,29 +7,6 @@
 
 
 import UIKit
-import SwiftUI
-import Spine
-
-struct SpineAnimation: View {
-    var controller = SpineController(
-        onInitialized: { controller in
-            controller.animationState.setAnimationByName(
-                trackIndex: 0,
-                animationName: "fx",
-                loop: true
-            )
-        }
-    )
-
-    var body: some View {
-        SpineView(
-            from: .bundle(atlasFileName: "fx_spaceloot_aura.atlas", skeletonFileName: "fx_spaceloot_aura.skel"),
-            controller: controller,
-            mode: .fit,
-            alignment: .center
-        )
-    }
-}
 
 class ATestViewController: UIViewController {
     var pageIndex:Int = 0
@@ -211,17 +188,14 @@ class ATestViewController: UIViewController {
     
     private lazy var particles: Particles = {
         let particles = Particles()
+        particles.translatesAutoresizingMaskIntoConstraints = false
         return particles
     }()
     
-    private lazy var spineAnimation: UIView = {
-        let swiftUIView = SpineAnimation() // swiftUIView is View
-        let viewCtrl = UIHostingController(rootView: swiftUIView)
-        viewCtrl.view.frame = view.bounds
-        viewCtrl.view.backgroundColor = UIColor(white: 1, alpha: 0)
-        viewCtrl.view.isUserInteractionEnabled = false
-        addChild(viewCtrl)
-        return viewCtrl.view
+    private lazy var spineAnimation: SpineFX = {
+        let spineFx = SpineFX()
+        spineFx.translatesAutoresizingMaskIntoConstraints = false
+        return spineFx
     }()
     
     func isLandscape()->Bool {
@@ -566,75 +540,112 @@ private extension ATestViewController {
             // Finale
             finalMessage.text = doneMessageStr[userChoice]
             mainContainer.addSubview(finalMessage)
+            mainContainer.addSubview(particles)
+            particles.stopEmitters()
             
             // Message
             portraitLayout.append(finalMessage.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
             portraitLayout.append(finalMessage.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor))
             portraitLayout.append(finalMessage.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: padding))
-            portraitLayout.append(finalMessage.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding))
+            portraitLayout.append(finalMessage.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding * 2))
+            
+            // Particles
+            
+            portraitLayout.append(particles.topAnchor.constraint(equalTo: mainContainer.topAnchor))
+            portraitLayout.append(particles.bottomAnchor.constraint(equalTo: mainContainer.bottomAnchor))
+            portraitLayout.append(particles.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor))
+            portraitLayout.append(particles.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor))
             
             // Message
             landscapeLayout.append(finalMessage.centerXAnchor.constraint(equalTo: mainContainer.centerXAnchor))
             landscapeLayout.append(finalMessage.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor))
             landscapeLayout.append(finalMessage.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor, constant: padding))
-            landscapeLayout.append(finalMessage.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding))
+            landscapeLayout.append(finalMessage.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor, constant: -padding * 4))
+            
+            // Particles
+            landscapeLayout.append(particles.topAnchor.constraint(equalTo: mainContainer.topAnchor))
+            landscapeLayout.append(particles.bottomAnchor.constraint(equalTo: mainContainer.bottomAnchor))
+            landscapeLayout.append(particles.leadingAnchor.constraint(equalTo: mainContainer.leadingAnchor))
+            landscapeLayout.append(particles.trailingAnchor.constraint(equalTo: mainContainer.trailingAnchor))
             
             // Animate
-            var fadeInDuration :CGFloat = 0.3
             
-            let initPerspectiveTransform = CATransform3DScale(CATransform3DIdentity, 0.01, 0.01, 0.01)
+            // Target perspective will be the same for all choices
             var targetPerspectiveTransform = CATransform3DIdentity
             targetPerspectiveTransform.m34 = -0.002// Affect projection to increase perspective
-            targetPerspectiveTransform = CATransform3DTranslate(targetPerspectiveTransform, -10, 0, 0)// Slight offset to the right to compensate perspective
+            // Slight offset to the right to compensate perspective
             targetPerspectiveTransform = CATransform3DRotate(targetPerspectiveTransform, -0.2 * .pi, -1.0, 1.0, -0.2)
             targetPerspectiveTransform = CATransform3DScale(targetPerspectiveTransform, 1, 1, 1)
-            
-            // TODO: a more dynamic entrance of the label (more rotation, more impact)
-            // TODO: a spine layer with light effects
-            
-            finalMessage.transform3D = initPerspectiveTransform
 
             switch (userChoice) {
             case 0:
-                fadeInDuration = 0.2
-                UIView.animate(withDuration: fadeInDuration, delay: 0, options: .curveEaseOut, animations: {
+                mainContainer.addSubview(spineAnimation)
+                spineAnimation.burst(frame: mainContainer.frame)
+                
+                var initPerspectiveTransform = CATransform3DIdentity
+                initPerspectiveTransform = CATransform3DScale(CATransform3DIdentity, 0.01, 0.01, 0.01)
+                finalMessage.transform3D = initPerspectiveTransform
+                
+                UIView.animate(withDuration: 0.2, delay: 0, options: .curveEaseOut, animations: {
                     var perspectiveTransform = targetPerspectiveTransform
                     perspectiveTransform = CATransform3DScale(perspectiveTransform, 1.2, 1.2, 1.2)
                     self.finalMessage.transform3D = perspectiveTransform
                 }) { finished in
                     UIView.animate(withDuration: 0.1, animations: {
                         self.finalMessage.transform3D = targetPerspectiveTransform
-                    })
+                    }) { finished in
+                        UIView.animate(withDuration: 3, delay: 0, options: [.repeat, .autoreverse, .curveEaseInOut], animations: {
+                            self.finalMessage.transform3D = CATransform3DScale(targetPerspectiveTransform, 1.1, 1.1, 1.1)
+                        })
+                    }
                 }
             case 1:
-                fadeInDuration = 0.2
-                UIView.animate(withDuration: fadeInDuration, delay: 0, options: .curveEaseOut, animations: {
+                mainContainer.addSubview(spineAnimation)
+                spineAnimation.converge(frame: mainContainer.frame)
+                
+                var initPerspectiveTransform = CATransform3DIdentity
+                initPerspectiveTransform = CATransform3DRotate(initPerspectiveTransform, -0.5 * .pi, 0, 1, 0)
+                finalMessage.transform3D = initPerspectiveTransform
+                
+                UIView.animate(withDuration: 0.2, delay: 0.9, options: .curveEaseOut, animations: {
                     var perspectiveTransform = targetPerspectiveTransform
                     perspectiveTransform = CATransform3DScale(perspectiveTransform, 1.2, 1.2, 1.2)
                     self.finalMessage.transform3D = perspectiveTransform
                 }) { finished in
                     UIView.animate(withDuration: 0.1, animations: {
                         self.finalMessage.transform3D = targetPerspectiveTransform
-                    })
+                    }) { finished in
+                        UIView.animate(withDuration: 3, delay: 0, options: [.repeat, .autoreverse, .curveEaseInOut], animations: {
+                            self.finalMessage.transform3D = CATransform3DScale(targetPerspectiveTransform, 1.1, 1.1, 1.1)
+                        })
+                    }
                 }
             case 2:
-                fadeInDuration = 0.2
-                UIView.animate(withDuration: fadeInDuration, delay: 0, options: .curveEaseOut, animations: {
-                    var perspectiveTransform = targetPerspectiveTransform
-                    perspectiveTransform = CATransform3DScale(perspectiveTransform, 1.3, 1.3, 1.3)
-                    self.finalMessage.transform3D = perspectiveTransform
+                var initPerspectiveTransform = CATransform3DIdentity
+                initPerspectiveTransform.m34 = -0.1
+                initPerspectiveTransform = CATransform3DRotate(initPerspectiveTransform, -0.3 * .pi, -1, 1, 0.2)
+                initPerspectiveTransform = CATransform3DScale(initPerspectiveTransform, 5, 5, 5)
+                finalMessage.transform3D = initPerspectiveTransform
+                finalMessage.alpha = 0
+                
+                UIView.animate(withDuration: 1, delay: 0, options: .curveEaseOut, animations: {
+                    self.finalMessage.transform3D = targetPerspectiveTransform
+                    self.finalMessage.alpha = 1
                 }) { finished in
-                    UIView.animate(withDuration: 0.1, animations: {
-                        self.finalMessage.transform3D = targetPerspectiveTransform
+                    UIView.animate(withDuration: 3, delay: 0, options: [.repeat, .autoreverse, .curveEaseInOut], animations: {
+                        self.finalMessage.transform3D = CATransform3DScale(targetPerspectiveTransform, 1.1, 1.1, 1.1)
                     })
                 }
             default:
                 break
             }
             
-            DispatchQueue.main.asyncAfter(deadline: .now() + fadeInDuration + 1) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 self.particles.confettis(areaSize: self.mainContainer.frame.size, intensity: self.userChoice)
-                self.mainContainer.addSubview(self.particles)
+                if (self.userChoice > 1) {
+                    self.particles.flashes(areaSize: self.mainContainer.frame.size)
+                }
+                
                 // Unpleasant solution to avoir particles popping out when emitted (it seems that emitter has started emitting before we call him)
                 self.particles.alpha = 0
                 UIView.animate(withDuration: 0.5, animations: {
@@ -646,7 +657,9 @@ private extension ATestViewController {
             // Transition from Finale
             continueBtn.isHidden = true
             finalMessage.removeFromSuperview()
+            particles.stopEmitters()
             particles.removeFromSuperview()
+            spineAnimation.removeFromSuperview()
             
             // End screen
             view.addSubview(debugRestartBtn)
